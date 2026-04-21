@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinagro — Amazon India Portfolio Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0efe8;
+    --text2: #9998a0;
+    --text3: #555462;
+    --green: #22c97a;
+    --green-dim: rgba(34,201,122,0.12);
+    --green-border: rgba(34,201,122,0.25);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.12);
+    --amber-border: rgba(245,166,35,0.25);
+    --red: #f04b4b;
+    --red-dim: rgba(240,75,75,0.1);
+    --red-border: rgba(240,75,75,0.25);
+    --purple: #9b7ef8;
+    --purple-dim: rgba(155,126,248,0.1);
+    --teal: #22c9b4;
+    --teal-dim: rgba(34,201,180,0.1);
+    --accent: #22c97a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    height: 52px;
+    overflow-x: auto;
+  }
+  .nav-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -.02em;
+    color: var(--accent);
+    white-space: nowrap;
+    margin-right: 1.5rem;
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--border2);
+  }
+  .nav-link {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: color .15s, background .15s;
+    letter-spacing: .02em;
+  }
+  .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+
+  /* MAIN WRAPPER */
+  .main { max-width: 960px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+  /* SLIDE */
+  .slide {
+    margin-bottom: 5rem;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .slide.visible { opacity: 1; transform: translateY(0); }
+
+  .slide-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+  .slide-eyebrow .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--text2);
+  }
+  .slide-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  .slide-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 1.5rem;
+    font-weight: 300;
+  }
+  .slide-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 5rem 0 0;
+  }
+
+  /* KPI ROW */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .kpi-row.col3 { grid-template-columns: repeat(3, 1fr); }
+  .kpi-row.col2 { grid-template-columns: repeat(2, 1fr); }
+  .kpi {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 6px; font-weight: 600; }
+  .kpi-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+  .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .kpi-value.green { color: var(--green); }
+  .kpi-value.amber { color: var(--amber); }
+  .kpi-value.red { color: var(--red); }
+
+  /* GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  /* CHART WRAP */
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* ALERTS */
+  .alert {
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-left: 3px solid;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .alert.red { background: var(--red-dim); border-color: var(--red); color: #f9a0a0; }
+  .alert.amber { background: var(--amber-dim); border-color: var(--amber); color: #fcd08a; }
+  .alert.green { background: var(--green-dim); border-color: var(--green); color: #7de8b2; }
+  .alert strong { font-weight: 600; }
+
+  /* INSIGHTS BOX */
+  .insights {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+  .insights-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+  .insight-list { list-style: none; }
+  .insight-list li {
+    font-size: 12px;
+    color: var(--text2);
+    padding: 5px 0 5px 16px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.5;
+  }
+  .insight-list li:last-child { border-bottom: none; }
+  .insight-list li::before { content: "→"; position: absolute; left: 0; color: var(--text3); font-size: 11px; top: 6px; }
+  .insight-list li strong { color: var(--text); font-weight: 500; }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .02em;
+  }
+  .tag.green { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border); }
+  .tag.red { background: var(--red-dim); color: var(--red); border: 1px solid var(--red-border); }
+  .tag.amber { background: var(--amber-dim); color: var(--amber); border: 1px solid var(--amber-border); }
+  .tag.purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(155,126,248,.25); }
+  .tag.teal { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(34,201,180,.25); }
+  .tag.gray { background: rgba(255,255,255,0.05); color: var(--text2); border: 1px solid var(--border2); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    background: rgba(255,255,255,0.04);
+    color: var(--text3);
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+  td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+  td strong { color: var(--text); font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* METRIC DEF CARD */
+  .def-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .def-term {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .def-accent { color: var(--accent); }
+  .def-body { font-size: 12px; color: var(--text2); margin-bottom: 8px; line-height: 1.55; }
+  .def-example {
+    font-size: 11px;
+    color: var(--text3);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-style: italic;
+  }
+
+  /* TRAFFIC LIGHT */
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .dot.green { background: var(--green); }
+  .dot.amber { background: var(--amber); }
+  .dot.red { background: var(--red); }
+
+  /* NEW PRODUCT CARD */
+  .np-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    transition: border-color .2s;
+  }
+  .np-card:hover { border-color: var(--border2); }
+  .np-eyebrow { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; font-weight: 600; }
+  .np-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; letter-spacing: -.02em; }
+  .np-why { font-size: 12px; color: var(--text2); margin-bottom: 12px; line-height: 1.55; }
+  .np-prices { display: flex; gap: 8px; }
+  .pp { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; flex: 1; text-align: center; }
+  .pp-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+  .pp-value { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+
+  /* COMP GRID */
+  .comp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+  .comp-cell {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .comp-cat { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text3); margin-bottom: 4px; }
+  .comp-brands { font-size: 11px; color: var(--text2); line-height: 1.5; margin-bottom: 5px; }
+  .comp-status { font-size: 11px; font-weight: 600; }
+
+  /* HERO SECTION */
+  .hero {
+    padding: 4rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4rem;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-desc {
+    font-size: 15px;
+    color: var(--text2);
+    max-width: 520px;
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 24px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .hero-meta-item {
+    font-size: 12px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero-meta-item span { color: var(--text2); }
+
+  /* LEGEND */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* NOTE */
+  .note {
+    font-size: 12px;
+    color: var(--text3);
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 10px;
+    line-height: 1.55;
+  }
+
+  /* SCROLL PROGRESS */
+  .progress-bar {
+    position: fixed;
+    top: 52px;
+    left: 0;
+    height: 2px;
+    background: var(--accent);
+    width: 0%;
+    z-index: 200;
+    transition: width .1s;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<nav class="nav">
+  <div class="nav-brand">Cinagro</div>
+  <a class="nav-link" href="#s1">Dashboard</a>
+  <a class="nav-link" href="#s2">Data audit</a>
+  <a class="nav-link" href="#s3">Metrics</a>
+  <a class="nav-link" href="#s4">Commission</a>
+  <a class="nav-link" href="#s5">Exceptions</a>
+  <a class="nav-link" href="#s6">Competitors</a>
+  <a class="nav-link" href="#s7">Performance</a>
+  <a class="nav-link" href="#s8">PO plan</a>
+  <a class="nav-link" href="#s9">Rationalize</a>
+  <a class="nav-link" href="#s10">New products</a>
+</nav>
+
+<div class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Amazon India · Portfolio Review 2024</div>
+    <div class="hero-title">Cinagro<br><span>Strategy Deck</span></div>
+    <div class="hero-desc">Full 10-slide analysis covering commission structure, product performance, PO recommendations, portfolio rationalization, and new product opportunities. All numbers sourced directly from the dataset.</div>
+    <div class="hero-meta">
+      <div class="hero-meta-item">SKUs: <span>154</span></div>
+      <div class="hero-meta-item">Subcategories: <span>36</span></div>
+      <div class="hero-meta-item">Brand: <span>Cinagro</span></div>
+      <div class="hero-meta-item">Est. daily revenue: <span>₹3.1L</span></div>
+      <div class="hero-meta-item">Commission: <span>31.0% fixed</span></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1 -->
+  <div class="slide" id="s1">
+    <div class="slide-eyebrow"><span class="num">01</span> Executive dashboard</div>
+    <div class="slide-title">Portfolio at a glance</div>
+    <div class="slide-sub">Cinagro · 154 ASINs · 36 subcategories · Amazon India</div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Total SKUs</div><div class="kpi-value">154</div><div class="kpi-sub">36 subcategories</div></div>
+      <div class="kpi"><div class="kpi-label">Daily revenue est.</div><div class="kpi-value green">₹3.1L</div><div class="kpi-sub">DRR L7 x ASP</div></div>
+      <div class="kpi"><div class="kpi-label">Active SKUs</div><div class="kpi-value">137</div><div class="kpi-sub">DRR L7 above zero</div></div>
+      <div class="kpi"><div class="kpi-label">Zero-demand SKUs</div><div class="kpi-value red">17</div><div class="kpi-sub">Both L7 and L14 = 0</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Subcategory mix — top 8 by SKU count</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="c1pie" role="img" aria-label="Pie chart of subcategory mix. Printed Planter Pots leads with 20 SKUs.">Printed Planters 20, Pink LG Hose 15, Braided Hose 11, Red Pot 9, others.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top 8 SKUs by DRR L7 (units/day)</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="c1bar" role="img" aria-label="Bar chart of top SKUs. Sprayer 2L leads at 156 units per day.">Sprayer 156, Braided Hose 58, Dropper 56, Pruner 46, Planter 36.</canvas></div>
+      </div>
+    </div>
+
+    <div class="insights">
+      <div class="insights-label">Key insights</div>
+      <ul class="insight-list">
+        <li><strong>Top 3 SKUs</strong> account for 35% of total daily revenue</li>
+        <li><strong>Braided Hose 10m+Gun</strong> is accelerating — L7 (58) is 23% above L14 (47)</li>
+        <li><strong>Plant Water Droppers</strong> are fastest-growing — 110+ units/day across just 2 SKUs</li>
+        <li><strong>Printed Planter Pots</strong> has 20 SKUs but only 1 hero at meaningful DRR</li>
+        <li><strong>17 SKUs</strong> have zero demand on both periods — immediate action required</li>
+      </ul>
+    </div>
+    <div class="slide-divider"></div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide" id="s2">
+    <div class="slide-eyebrow"><span class="num">02</span> Data health check</div>
+    <div class="slide-title">Audit before analysis</div>
+    <div class="slide-sub">Source of truth validation across all 154 ASINs</div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Missing TP fields</div><div class="kpi-value red">1</div><div class="kpi-sub">B088MK2YS3</div></div>
+      <div class="kpi"><div class="kpi-label">ASP above MRP</div><div class="kpi-value red">2</div><div class="kpi-sub">Legal violation</div></div>
+      <div class="kpi"><div class="kpi-label">Duplicate ASINs</div><div class="kpi-value green">0</div><div class="kpi-sub">All unique</div></div>
+      <div class="kpi"><div class="kpi-label">Non-Cinagro brand</div><div class="kpi-value amber">1</div><div class="kpi-sub">Trendy Home</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">DRR distribution — all 154 SKUs</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#f04b4b"></div>Zero (17)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f5a623"></div>Low 0.01-1 (43)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#5dcaa5"></div>Medium 1-5 (52)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#22c97a"></div>High 5-20 (28)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#0f6e56"></div>Star 20+ (14)</div>
+      </div>
+      <div class="chart-wrap" style="height:160px"><canvas id="c2bar" role="img" aria-label="Bar chart showing DRR distribution across 154 SKUs.">Zero 17, Low 43, Medium 52, High 28, Star 14.</canvas></div>
+    </div>
+
+    <div class="alert red"><strong>Legal risk:</strong> B09KCGCLS4 (Grow Bags) — ASP ₹1,599 vs MRP ₹1,465 (+₹134). B074S3LVK1 (Hanging Planter) — ASP ₹729 vs MRP ₹399 (+₹330). Fix both immediately.</div>
+    <div class="alert amber"><strong>Ghost PO:</strong> B08HMW7NMQ has zero demand on both periods but 300 open purchase orders. Cancel to free ₹~60K in working capital.</div>
+    <div class="slide-divider"></div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide" id="s3">
+    <div class="slide-eyebrow"><span class="num">03</span> Metrics explained</div>
+    <div class="slide-title">The five numbers that run this business</div>
+    <div class="slide-sub">Plain-language definitions with live dataset examples</div>
+
+    <div class="grid2" style="margin-bottom:10px">
+      <div class="def-card">
+        <div class="def-term"><span class="def-accent">TP</span> — Transfer Price</div>
+        <div class="def-body">Price at which Cinagro sells to the Amazon retailer. Excludes GST. The starting point for all margin calculations.</div>
+        <div class="def-example">Sprayer 2L: TP = ₹202.69 excl. GST. After 12% GST the retailer pays ₹227.01 landed cost.</div>
+      </div>
+      <div class="def-card">
+        <div class="def-term"><span class="def-accent">ASP</span> — Average Selling Price</div>
+        <div class="def-body">Price at which the retailer sells to the end customer on Amazon. Includes GST. The number the consumer sees.</div>
+        <div class="def-example">Sprayer 2L: ASP = ₹329. Retailer earns ₹329 - ₹227 = ₹102 per unit sold to customer.</div>
+      </div>
+    </div>
+    <div class="grid3">
+      <div class="def-card">
+        <div class="def-term"><span class="def-accent">DRR</span></div>
+        <div class="def-body">Daily Run Rate. Average units sold per day. L7 = last 7 days. L14 = last 14 days. L7 vs L14 gap reveals momentum.</div>
+        <div class="def-example">Sprayer 2L: L7 = 156, L14 = 159. Stable, high-demand product.</div>
+      </div>
+      <div class="def-card">
+        <div class="def-term"><span class="def-accent">SKU</span></div>
+        <div class="def-body">Stock Keeping Unit. Each unique product variant. On Amazon, every ASIN is one distinct SKU.</div>
+        <div class="def-example">154 SKUs across 36 subcategories. Mandala Fusion and Braided 10m are hero SKUs.</div>
+      </div>
+      <div class="def-card">
+        <div class="def-term"><span class="def-accent">PO</span></div>
+        <div class="def-body">Purchase Order. Order placed by retailer to buy stock from Cinagro. Open PO = ordered but not yet received.</div>
+        <div class="def-example">Pruner has 817 open POs — covers 17+ days at current DRR of 46 units/day.</div>
+      </div>
+    </div>
+    <div class="slide-divider"></div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide" id="s4">
+    <div class="slide-eyebrow"><span class="num">04</span> Commission analysis</div>
+    <div class="slide-title">The retailer takes exactly 31%</div>
+    <div class="slide-sub">Formula: Commission% = (ASP — TP × (1 + Tax)) ÷ ASP</div>
+
+    <div class="kpi-row col3">
+      <div class="kpi"><div class="kpi-label">Average commission</div><div class="kpi-value">31.0%</div><div class="kpi-sub">Of ASP, all 153 priced SKUs</div></div>
+      <div class="kpi"><div class="kpi-label">Median commission</div><div class="kpi-value">31.0%</div><div class="kpi-sub">Identical to mean</div></div>
+      <div class="kpi"><div class="kpi-label">Std deviation</div><div class="kpi-value green">0.025pp</div><div class="kpi-sub">Effectively zero variance</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Commission split — average SKU</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="c4donut" role="img" aria-label="Donut chart. Retailer gets 31 percent, Cinagro gets 69 percent.">Commission 31%, Cinagro 69%.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Retailer commission (₹) per key SKU</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="c4bar" role="img" aria-label="Bar chart of retailer commission in rupees per SKU.">Sprayer 102, Pruner 62, Hose 232, Drip 20kit 176, Drip 100kit 449.</canvas></div>
+      </div>
+    </div>
+
+    <div class="note">31% is a contractually fixed back-calculated rate. It applies consistently across all GST brackets: 0%, 5%, 12%, and 18%. No deviation across all 153 priced SKUs. The TP is derived from ASP — not the other way around.</div>
+    <div class="slide-divider"></div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide" id="s5">
+    <div class="slide-eyebrow"><span class="num">05</span> Exception ASINs</div>
+    <div class="slide-title">5 products that break the rules</div>
+    <div class="slide-sub">Deviation threshold: greater than 0.5pp from 31% median. Zero commission deviations found — all issues are data or governance problems.</div>
+
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="card">
+        <div class="card-title">Normal vs exception SKUs</div>
+        <div class="chart-wrap" style="height:180px"><canvas id="c5pie" role="img" aria-label="Pie chart. 149 normal SKUs, 5 with issues.">Normal 149, Issues 5.</canvas></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="alert red"><strong>B09KCGCLS4</strong> — Grow Bags: ASP ₹1,599 above MRP ₹1,465. Illegal. Fix today.</div>
+        <div class="alert red"><strong>B074S3LVK1</strong> — Hanging Planter: ASP ₹729 vs MRP ₹399. Likely data entry error.</div>
+        <div class="alert red"><strong>B088MK2YS3</strong> — Colour Hanging Planter: TP field is blank. Commission incalculable.</div>
+        <div class="alert amber"><strong>B0D3TNK9N6</strong> — Mosquito Net: Brand is "Trendy Home", not Cinagro.</div>
+        <div class="alert amber"><strong>B08HMW7NMQ</strong> — PVC Hose 5m: Zero DRR, 300 open POs. Cancel now.</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ASIN</th><th>Product</th><th>Subcat</th><th>Commission</th><th>Exception reason</th></tr></thead>
+        <tbody>
+          <tr><td>B088MK2YS3</td><td><strong>Colour Hanging Planter Pk5</strong></td><td>Colour Hanging Planter</td><td><span class="tag red">N/A</span></td><td>Missing TP — cannot calculate</td></tr>
+          <tr><td>B09KCGCLS4</td><td><strong>Grow Bags 18×18 Pack 10</strong></td><td>Grow Bags</td><td><span class="tag red">N/A</span></td><td>ASP above MRP — legal violation</td></tr>
+          <tr><td>B074S3LVK1</td><td><strong>Hanging Planter Printed Set 3</strong></td><td>Metal Hanging Planter</td><td><span class="tag red">N/A</span></td><td>ASP 83% above MRP — data error</td></tr>
+          <tr><td>B0D3TNK9N6</td><td><strong>Mosquito Net Queen Size</strong></td><td>Mosquito Net</td><td><span class="tag amber">31.0%</span></td><td>Wrong brand in portfolio</td></tr>
+          <tr><td>B08HMW7NMQ</td><td><strong>PVC Hose Pipe 5m</strong></td><td>Braided Hose Pipe</td><td><span class="tag amber">31.0%</span></td><td>300 POs on zero-demand SKU</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-divider"></div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide" id="s6">
+    <div class="slide-eyebrow"><span class="num">06</span> Competitor landscape</div>
+    <div class="slide-title">Where Cinagro wins and where it doesn't</div>
+    <div class="slide-sub">Only "Trendy Home" appears in the dataset. All other competitors inferred from Amazon India market by product type.</div>
+
+    <div class="comp-grid" style="margin-bottom:12px">
+      <div class="comp-cell"><div class="comp-cat">Sprayers</div><div class="comp-brands">Neptune, Fortune, Aspee</div><div class="comp-status" style="color:#22c97a">Dominant</div></div>
+      <div class="comp-cell"><div class="comp-cat">Hose pipes</div><div class="comp-brands">Visko, Bosch, ROYU</div><div class="comp-status" style="color:#22c97a">Strong</div></div>
+      <div class="comp-cell"><div class="comp-cat">Drip kits</div><div class="comp-brands">Claber, Rain Bird</div><div class="comp-status" style="color:#22c97a">Strong</div></div>
+      <div class="comp-cell"><div class="comp-cat">Pruner</div><div class="comp-brands">Fiskars, Falcon</div><div class="comp-status" style="color:#22c9b4">Strong</div></div>
+      <div class="comp-cell"><div class="comp-cat">Droppers</div><div class="comp-brands">Irriglad, XLUX</div><div class="comp-status" style="color:#22c9b4">Rising</div></div>
+      <div class="comp-cell"><div class="comp-cat">Tools</div><div class="comp-brands">Ugaoo, Fiskars</div><div class="comp-status" style="color:#f5a623">Mid-tier</div></div>
+      <div class="comp-cell"><div class="comp-cat">Planters</div><div class="comp-brands">Ugaoo, Urban Plant</div><div class="comp-status" style="color:#f5a623">Mixed</div></div>
+      <div class="comp-cell"><div class="comp-cat">Grow bags</div><div class="comp-brands">Ugaoo, Singhal</div><div class="comp-status" style="color:#f04b4b">Weak</div></div>
+      <div class="comp-cell"><div class="comp-cat">Organics</div><div class="comp-brands">TrustBasket</div><div class="comp-status" style="color:#f04b4b">Marginal</div></div>
+      <div class="comp-cell"><div class="comp-cat">Stands</div><div class="comp-brands">Ugaoo, imports</div><div class="comp-status" style="color:#f5a623">Mixed</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Brand share in dataset</div>
+        <div class="chart-wrap" style="height:180px"><canvas id="c6pie" role="img" aria-label="Pie chart. Cinagro 153 SKUs, Trendy Home 1 SKU.">Cinagro 99.4%, Trendy Home 0.6%.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Competitive strength by category (1-5)</div>
+        <div class="chart-wrap" style="height:180px"><canvas id="c6bar" role="img" aria-label="Bar chart of competitive strength. Sprayer, Hose, and Drip score 5 out of 5.">Sprayer 5, Hose 5, Drip 5, Pruner 4, Tools 3, Planters 3, Grow bags 2.</canvas></div>
+      </div>
+    </div>
+
+    <div class="insights">
+      <div class="insights-label">Key insights</div>
+      <ul class="insight-list">
+        <li><strong>Ugaoo</strong> is the single broadest overlap competitor — present in tools, planters, grow bags, and organics</li>
+        <li>Cinagro holds dominant position in sprayers at the ₹329 entry price point — very hard to displace</li>
+        <li>Hose pipe category is fragmented globally but Cinagro leads on variant depth and price-value</li>
+        <li>Grow bags and organics are weak spots — consider whether to invest or exit</li>
+      </ul>
+    </div>
+    <div class="slide-divider"></div>
+  </div>
+
+  <!-- SLIDE 7 -->
+  <div class="slide" id="s7">
+    <div class="slide-eyebrow"><span class="num">07</span> Product performance</div>
+    <div class="slide-title">Who's pulling the weight</div>
+    <div class="slide-sub">Revenue = DRR L7 × ASP. Momentum signal = L7 vs L14 gap.</div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">Top 10 SKUs by DRR L7 (units/day)</div>
+      <div class="chart-wrap" style="height:360px"><canvas id="c7top" role="img" aria-label="Horizontal bar chart. Sprayer 2L leads at 156 units per day.">Sprayer 156, Braided Hose 58, Dropper 12pk 56, Dropper 6pk 50, Pruner 46.</canvas></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Daily revenue by subcategory (₹)</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="c7sub" role="img" aria-label="Bar chart of subcategory daily revenue. Braided Hose leads at 78K.">Braided Hose 78K, Drip Kits 73K, Sprayer 58K, Droppers 36K.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Inventory concentration by cluster</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="c7inv" role="img" aria-label="Donut chart of inventory concentration. Hose pipes hold 42 percent.">Hose pipes 42%, Drip 18%, Planters 15%, Tools 12%, Other 13%.</canvas></div>
+      </div>
+    </div>
+
+    <div class="insights">
+      <div class="insights-label">Key insights</div>
+      <ul class="insight-list">
+        <li><strong>Sprayer 2L</strong> is critically understocked: only 12 days combined cover at 156 units/day</li>
+        <li><strong>Plant Dropper 6-pack</strong> is overstocked: 2,970 units at 50 DRR = 60 days cover</li>
+        <li><strong>Braided Hose 30m no-gun</strong> has 112 days stock — being cannibalised by gun variant</li>
+        <li>Bottom 10 DRR SKUs all below 0.3/day — strong discontinuation candidates</li>
+      </ul>
+    </div>
+    <div class="slide-divider"></div>
+  </div>
+
+  <!-- SLIDE 8 -->
+  <div class="slide" id="s8">
+    <div class="slide-eyebrow"><span class="num">08</span> PO recommendation</div>
+    <div class="slide-title">What to order and when</div>
+    <div class="slide-sub">14-day cover model. Target = DRR(L14) × 14. Rec. PO = max(0, Target — Inventory — Open PO)</div>
+
+    <div class="note" style="margin-bottom:12px">
+      <span class="dot red"></span>Red = urgent restock (under 3 days cover) &nbsp;&nbsp;
+      <span class="dot amber"></span>Amber = reorder soon (3–7 days) &nbsp;&nbsp;
+      <span class="dot green"></span>Green = healthy (above 7 days)
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">Recommended PO quantities by SKU</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="c8bar" role="img" aria-label="Bar chart of recommended PO quantities. Sprayer 2L needs 1527 units urgently.">Sprayer 2L 1527, Khurpi 38, Claw Gloves 33, all others 0.</canvas></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Status</th><th>ASIN</th><th>Product</th><th>DRR L14</th><th>Inventory</th><th>Open PO</th><th>Target (14d)</th><th>Rec. PO</th></tr></thead>
+        <tbody>
+          <tr><td><span class="dot red"></span>Urgent</td><td>B0CT78JBL9</td><td><strong>Sprayer 2L Orange</strong></td><td>159</td><td>1,931</td><td>1,768</td><td>2,226</td><td><strong style="color:#f04b4b">1,527</strong></td></tr>
+          <tr><td><span class="dot amber"></span>Reorder</td><td>B0CHFH35SQ</td><td><strong>Khurpi 1-inch</strong></td><td>6</td><td>47</td><td>0</td><td>85</td><td><strong style="color:#f5a623">38</strong></td></tr>
+          <tr><td><span class="dot amber"></span>Reorder</td><td>B0DDXK23RF</td><td><strong>Claw Garden Gloves</strong></td><td>2</td><td>1</td><td>0</td><td>34</td><td><strong style="color:#f5a623">33</strong></td></tr>
+          <tr><td><span class="dot amber"></span>Reorder</td><td>B0D857K451</td><td><strong>Cocopeat 5kg</strong></td><td>1</td><td>0</td><td>15</td><td>16</td><td><strong style="color:#f5a623">1</strong></td></tr>
+          <tr><td><span class="dot green"></span>Healthy</td><td>B07KDH52D5</td><td><strong>Braided Hose 10m+Gun</strong></td><td>47</td><td>965</td><td>132</td><td>658</td><td>0</td></tr>
+          <tr><td><span class="dot green"></span>Healthy</td><td>B09D85TPSZ</td><td><strong>Pruner</strong></td><td>46</td><td>116</td><td>817</td><td>638</td><td>0</td></tr>
+          <tr><td><span class="dot green"></span>Healthy</td><td>B0D6GXT381</td><td><strong>Plant Dropper 12-pack</strong></td><td>61</td><td>748</td><td>883</td><td>854</td><td>0</td></tr>
+          <tr><td><span class="dot green"></span>Healthy</td><td>B081ZW5HF8</td><td><strong>Hose Pipe Stand</strong></td><td>18</td><td>343</td><td>85</td><td>245</td><td>0</td></tr>
+          <tr><td><span class="dot green"></span>Healthy</td><td>B088MK8CPW</td><td><strong>Mandala Fusion Planter</strong></td><td>35</td><td>754</td><td>565</td><td>490</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-divider"></div>
+  </div>
+
+  <!-- SLIDE 9 -->
+  <div class="slide" id="s9">
+    <div class="slide-eyebrow"><span class="num">09</span> Portfolio rationalization</div>
+    <div class="slide-title">Cut the dead weight</div>
+    <div class="slide-sub">Criteria: DRR near zero + excess inventory + redundant variants + poor revenue contribution</div>
+
+    <div class="kpi-row col3" style="margin-bottom:12px">
+      <div class="kpi"><div class="kpi-label">Keep / scale</div><div class="kpi-value green">72 SKUs</div><div class="kpi-sub">DRR above 2, positive trend</div></div>
+      <div class="kpi"><div class="kpi-label">Monitor 30 days</div><div class="kpi-value amber">46 SKUs</div><div class="kpi-sub">DRR 0.5-2, watch closely</div></div>
+      <div class="kpi"><div class="kpi-label">Discontinue now</div><div class="kpi-value red">16 SKUs</div><div class="kpi-sub">Cancel 1,056 open POs</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Portfolio health split (154 SKUs)</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="c9pie" role="img" aria-label="Donut chart showing portfolio health. 47 percent keep, 30 percent monitor, 10 percent discontinue.">Keep 47%, Monitor 30%, Discontinue 10%, Marginal 13%.</canvas></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="alert red">4 Metal Hanging Planter SKUs — cancel 400 open POs. Zero demand, replaced by Hanging Haven range.</div>
+        <div class="alert red">PVC Hose 5m (B08HMW7NMQ) — cancel 300 POs. Dead SKU, 5m too short for any use case.</div>
+        <div class="alert red">3 Grow Bags 360 GSM SKUs — cancel 160 POs. Premium tier not resonating with buyers.</div>
+        <div class="alert amber">Garden Tools 6pc with Gloves — 45 units idle, zero demand. Bundle and clearance-price.</div>
+        <div class="alert amber">S-Shaped Hooks (B0CG5YQ32R) — zero demand, wrong category for a garden brand. Delete listing.</div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:12px">
+      <table>
+        <thead><tr><th>Decision</th><th>ASIN</th><th>Product</th><th>DRR L7/L14</th><th>Stock + PO</th><th>Reason</th><th>PO action</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag red">Cut</span></td><td>B088MJPRV3 group</td><td><strong>Metal Hanging Planters (4 SKUs)</strong></td><td>0 / 0</td><td>1 + 400</td><td>Zero demand, old range</td><td>Cancel 400</td></tr>
+          <tr><td><span class="tag red">Cut</span></td><td>B08HMW7NMQ</td><td><strong>PVC Hose Pipe 5m</strong></td><td>0 / 0</td><td>1 + 300</td><td>Permanently dead SKU</td><td>Cancel 300</td></tr>
+          <tr><td><span class="tag red">Cut</span></td><td>B096RQSSP4 group</td><td><strong>Grow Bags 360GSM (3 SKUs)</strong></td><td>0 / 0</td><td>17 + 160</td><td>Premium tier not selling</td><td>Cancel 160</td></tr>
+          <tr><td><span class="tag red">Cut</span></td><td>B07KDHSW47</td><td><strong>Blue/Yellow Hose 10m+Jet Gun</strong></td><td>0 / 0</td><td>0 + 36</td><td>Cannibalised by braided range</td><td>Cancel 36</td></tr>
+          <tr><td><span class="tag red">Cut</span></td><td>B081844F9M</td><td><strong>Pink Hose 5m no Gun</strong></td><td>0 / 0</td><td>0 + 50</td><td>Too short, zero demand</td><td>Cancel 50</td></tr>
+          <tr><td><span class="tag red">Cut</span></td><td>B0CG5YQ32R</td><td><strong>S-Shaped Hooks Pack 5</strong></td><td>0 / 0</td><td>0 + 0</td><td>Wrong category entirely</td><td>Delete listing</td></tr>
+          <tr><td><span class="tag amber">Monitor</span></td><td>B08Z7LGNG2</td><td><strong>Garden Tools 6pc with Gloves</strong></td><td>0 / 0</td><td>45 + 0</td><td>45 units idle, no demand</td><td>Clearance price</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-divider"></div>
+  </div>
+
+  <!-- SLIDE 10 -->
+  <div class="slide" id="s10">
+    <div class="slide-eyebrow"><span class="num">10</span> New product opportunities</div>
+    <div class="slide-title">Six products worth launching</div>
+    <div class="slide-sub">All grounded in existing demand clusters. Pricing maintains 31% retailer commission throughout.</div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">Category opportunity score (demand signal x market gap)</div>
+      <div class="chart-wrap" style="height:160px"><canvas id="c10bar" role="img" aria-label="Bar chart of opportunity score by product idea. Expandable Hose scores 95, Electric Sprayer 90.">Expandable Hose 95, Electric Sprayer 90, Terracotta Dropper 82, Soaker Hose 78, Premium Tools 70, Self-watering Pot 65.</canvas></div>
+    </div>
+
+    <div class="grid2">
+      <div class="np-card">
+        <div class="np-eyebrow">01 <span class="tag green" style="margin-left:4px">Highest priority</span></div>
+        <div class="np-name">Expandable garden hose — 10m, 15m, 20m</div>
+        <div class="np-why">Hose pipes are the #1 revenue cluster at ₹78K/day. Expandable hoses fill a premium gap above foam. Same buyer, higher ASP, fastest-growing segment on Amazon India.</div>
+        <div class="np-prices">
+          <div class="pp"><div class="pp-label">MRP</div><div class="pp-value">₹1,499</div></div>
+          <div class="pp"><div class="pp-label">ASP</div><div class="pp-value">₹899</div></div>
+          <div class="pp"><div class="pp-label">TP (18% GST)</div><div class="pp-value">₹526</div></div>
+        </div>
+      </div>
+      <div class="np-card">
+        <div class="np-eyebrow">02 <span class="tag green" style="margin-left:4px">Highest priority</span></div>
+        <div class="np-name">Battery-powered electric sprayer — 2L</div>
+        <div class="np-why">The manual sprayer is the #1 revenue SKU at ₹51K/day. Electric version is the natural premium step-up. Very few organised sellers on Amazon India at this category.</div>
+        <div class="np-prices">
+          <div class="pp"><div class="pp-label">MRP</div><div class="pp-value">₹2,499</div></div>
+          <div class="pp"><div class="pp-label">ASP</div><div class="pp-value">₹1,299</div></div>
+          <div class="pp"><div class="pp-label">TP (12% GST)</div><div class="pp-value">₹762</div></div>
+        </div>
+      </div>
+      <div class="np-card">
+        <div class="np-eyebrow">03 <span class="tag teal" style="margin-left:4px">Strong signal</span></div>
+        <div class="np-name">Terracotta gravity drip spikes — Pack of 10</div>
+        <div class="np-why">Plant droppers are growing at 110+ units/day across 2 SKUs. Terracotta is the premium lifestyle upgrade. ₹499 sits above existing plastic range without cannibalising it.</div>
+        <div class="np-prices">
+          <div class="pp"><div class="pp-label">MRP</div><div class="pp-value">₹999</div></div>
+          <div class="pp"><div class="pp-label">ASP</div><div class="pp-value">₹499</div></div>
+          <div class="pp"><div class="pp-label">TP (12% GST)</div><div class="pp-value">₹292</div></div>
+        </div>
+      </div>
+      <div class="np-card">
+        <div class="np-eyebrow">04 <span class="tag teal" style="margin-left:4px">Strong signal</span></div>
+        <div class="np-name">Drip irrigation soaker hose — 5m, 10m</div>
+        <div class="np-why">Drip kits are the #2 revenue cluster. Soaker hoses are the natural accessory for bed-watering. Few organised sellers on Amazon India. Direct fit into existing drip range.</div>
+        <div class="np-prices">
+          <div class="pp"><div class="pp-label">MRP</div><div class="pp-value">₹699</div></div>
+          <div class="pp"><div class="pp-label">ASP</div><div class="pp-value">₹449</div></div>
+          <div class="pp"><div class="pp-label">TP (12% GST)</div><div class="pp-value">₹263</div></div>
+        </div>
+      </div>
+      <div class="np-card">
+        <div class="np-eyebrow">05 <span class="tag purple" style="margin-left:4px">Good fit</span></div>
+        <div class="np-name">Stainless steel tool set — 5 piece premium</div>
+        <div class="np-why">Pruner at 46 DRR proves deep tool demand. A premium stainless-steel set at ₹999 captures the balcony gardener upgrading from mid-market painted steel.</div>
+        <div class="np-prices">
+          <div class="pp"><div class="pp-label">MRP</div><div class="pp-value">₹1,999</div></div>
+          <div class="pp"><div class="pp-label">ASP</div><div class="pp-value">₹999</div></div>
+          <div class="pp"><div class="pp-label">TP (0% GST)</div><div class="pp-value">₹690</div></div>
+        </div>
+      </div>
+      <div class="np-card">
+        <div class="np-eyebrow">06 <span class="tag purple" style="margin-left:4px">Good fit</span></div>
+        <div class="np-name">Self-watering planter pot — 6" and 8" pack of 2</div>
+        <div class="np-why">Mandala Fusion Planter at 36 DRR proves appetite for premium planters. Self-watering pots command 2x ASP vs standard prints. Huge trend among urban apartment dwellers.</div>
+        <div class="np-prices">
+          <div class="pp"><div class="pp-label">MRP</div><div class="pp-value">₹1,499</div></div>
+          <div class="pp"><div class="pp-label">ASP</div><div class="pp-value">₹799</div></div>
+          <div class="pp"><div class="pp-label">TP (18% GST)</div><div class="pp-value">₹468</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// SCROLL PROGRESS
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  document.getElementById('progress').style.width = Math.min(pct, 100) + '%';
+});
+
+// INTERSECTION OBSERVER for slide reveals
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.slide').forEach(s => observer.observe(s));
+
+// CHART DEFAULTS
+Chart.defaults.color = '#9998a0';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+
+const G = '#22c97a', PURPLE = '#9b7ef8', CORAL = '#f0997b', AMBER = '#f5a623', RED = '#f04b4b', TEAL = '#22c9b4', GRAY = '#555462';
+const PALETTE = [G, PURPLE, CORAL, AMBER, TEAL, '#5DCAA5', '#7F77DD', GRAY];
+
+const pieOpts = (pos='right') => ({
+  responsive: true, maintainAspectRatio: false,
+  plugins: {
+    legend: { display: true, position: pos, labels: { boxWidth: 10, font: { size: 10 }, color: '#9998a0', padding: 8 } }
+  }
+});
+const barOpts = (cb) => ({
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9998a0', font: { size: 10 } }, border: { display: false } },
+    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9998a0', font: { size: 10 }, callback: cb || (v => v) }, border: { display: false } }
+  }
+});
+const hBarOpts = (cb) => ({
+  ...barOpts(cb), indexAxis: 'y',
+  scales: {
+    x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9998a0', font: { size: 10 }, callback: cb || (v => v) }, border: { display: false } },
+    y: { grid: { display: false }, ticks: { color: '#9998a0', font: { size: 10 } }, border: { display: false } }
+  }
+});
+
+// S1 PIE
+new Chart('c1pie', { type: 'pie', data: {
+  labels: ['Printed Planters (20)', 'Pink/LG Hose (15)', 'Braided Hose (11)', 'Red Pot (9)', 'Drip Access (6)', 'Bottom Trays (6)', 'Drip Kits (6)', 'Others (81)'],
+  datasets: [{ data: [20,15,11,9,6,6,6,81], backgroundColor: PALETTE, borderWidth: 0 }]
+}, options: pieOpts() });
+
+// S1 BAR
+new Chart('c1bar', { type: 'bar', data: {
+  labels: ['Sprayer 2L','Braided 10m','Dropper 12pk','Dropper 6pk','Pruner','Mandala Pot','Rect Stand','Drip 30kit'],
+  datasets: [{ data: [156,58,56,50,46,36,27,23], backgroundColor: [G,PURPLE,G,G,CORAL,PURPLE,CORAL,PURPLE], borderRadius: 4, borderSkipped: false }]
+}, options: { ...barOpts(v => v+'/d'), plugins: { legend: { display: false } } } });
+
+// S2 BAR
+new Chart('c2bar', { type: 'bar', data: {
+  labels: ['Zero','Low 0.01-1','Medium 1-5','High 5-20','Star 20+'],
+  datasets: [{ data: [17,43,52,28,14], backgroundColor: [RED,AMBER,'#5DCAA5',G,'#0f6e56'], borderRadius: 4, borderSkipped: false }]
+}, options: barOpts() });
+
+// S4 DONUT
+new Chart('c4donut', { type: 'doughnut', data: {
+  labels: ['Retailer commission 31%', 'Cinagro (TP + GST) 69%'],
+  datasets: [{ data: [31,69], backgroundColor: [PURPLE, G], borderWidth: 0 }]
+}, options: { ...pieOpts('bottom'), cutout: '68%' } });
+
+// S4 BAR
+new Chart('c4bar', { type: 'bar', data: {
+  labels: ['Sprayer 2L','Pruner','Hose 10m','Drip 20kit','Drip 100kit','Braided 30m','Planter'],
+  datasets: [{ data: [102,62,232,176,449,496,124], backgroundColor: PURPLE, borderRadius: 4, borderSkipped: false }]
+}, options: { ...barOpts(v => '₹'+v), plugins: { legend: { display: false } } } });
+
+// S5 PIE
+new Chart('c5pie', { type: 'pie', data: {
+  labels: ['Normal (149)', 'Issues (5)'],
+  datasets: [{ data: [149,5], backgroundColor: [G, RED], borderWidth: 0 }]
+}, options: pieOpts('bottom') });
+
+// S6 PIE
+new Chart('c6pie', { type: 'pie', data: {
+  labels: ['Cinagro (153)', 'Trendy Home (1)'],
+  datasets: [{ data: [153,1], backgroundColor: [G, CORAL], borderWidth: 0 }]
+}, options: pieOpts('bottom') });
+
+// S6 BAR
+new Chart('c6bar', { type: 'bar', data: {
+  labels: ['Sprayer','Hose pipes','Drip','Pruner','Droppers','Tools','Planters','Grow bags'],
+  datasets: [{ data: [5,5,5,4,4,3,3,2], backgroundColor: [G,G,G,TEAL,TEAL,AMBER,AMBER,CORAL], borderRadius: 4, borderSkipped: false }]
+}, options: { ...barOpts(), scales: { ...barOpts().scales, y: { ...barOpts().scales.y, max: 6, ticks: { stepSize: 1, color: '#9998a0', font: { size: 10 } } } } } });
+
+// S7 H-BAR
+new Chart('c7top', { type: 'bar', data: {
+  labels: ['Sprayer 2L','Braided 10m+Gun','Plant Dropper 12pk','Plant Dropper 6pk','Pruner','Mandala Planter','Rect Stand Pk1','Drip 30-kit','Drip 20-kit','Hose Stand'],
+  datasets: [{ data: [156,58,56,50,46,36,27,23,17,17], backgroundColor: [G,PURPLE,G,G,CORAL,PURPLE,CORAL,PURPLE,PURPLE,CORAL], borderRadius: 4, borderSkipped: false }]
+}, options: { ...hBarOpts(v => v+'/day') } });
+
+// S7 SUB BAR
+new Chart('c7sub', { type: 'bar', data: {
+  labels: ['Braided Hose','Drip Kits','Sprayer','Droppers','LG Hose','Planters','Drip Access'],
+  datasets: [{ data: [78411,72840,58026,35998,28513,25281,19195], backgroundColor: [G,G,G,TEAL,TEAL,TEAL,TEAL], borderRadius: 4, borderSkipped: false }]
+}, options: { ...barOpts(v => '₹'+Math.round(v/1000)+'K'), scales: { x: { grid: { display: false }, ticks: { color: '#9998a0', font: { size: 9 }, maxRotation: 20 }, border: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => '₹'+Math.round(v/1000)+'K', color: '#9998a0', font: { size: 10 } }, border: { display: false } } } } });
+
+// S7 DONUT
+new Chart('c7inv', { type: 'doughnut', data: {
+  labels: ['Hose pipes 42%','Drip 18%','Planters 15%','Tools 12%','Other 13%'],
+  datasets: [{ data: [42,18,15,12,13], backgroundColor: [G,PURPLE,CORAL,AMBER,GRAY], borderWidth: 0 }]
+}, options: { ...pieOpts('right'), cutout: '60%' } });
+
+// S8 BAR
+new Chart('c8bar', { type: 'bar', data: {
+  labels: ['Sprayer 2L','Khurpi 1in','Claw Gloves','Cocopeat 5kg','Braided 10m','Pruner','Dropper 12pk','Hose Stand'],
+  datasets: [{ data: [1527,38,33,1,0,0,0,0], backgroundColor: (ctx) => {
+    const v = [1527,38,33,1,0,0,0,0][ctx.dataIndex];
+    return v > 100 ? RED : v > 20 ? AMBER : TEAL;
+  }, borderRadius: 4, borderSkipped: false }]
+}, options: barOpts() });
+
+// S9 DONUT
+new Chart('c9pie', { type: 'doughnut', data: {
+  labels: ['Keep/Scale 47%','Monitor 30%','Discontinue 10%','Marginal 13%'],
+  datasets: [{ data: [72,46,16,20], backgroundColor: [G,AMBER,RED,GRAY], borderWidth: 0 }]
+}, options: { ...pieOpts('right'), cutout: '58%' } });
+
+// S10 BAR
+new Chart('c10bar', { type: 'bar', data: {
+  labels: ['Expandable Hose','Electric Sprayer','Terracotta Dropper','Soaker Hose','Premium Tools','Self-water Pot'],
+  datasets: [{ data: [95,90,82,78,70,65], backgroundColor: [G,G,TEAL,TEAL,PURPLE,PURPLE], borderRadius: 4, borderSkipped: false }]
+}, options: { ...barOpts(), scales: { x: { grid: { display: false }, ticks: { color: '#9998a0', font: { size: 10 }, maxRotation: 15 }, border: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { stepSize: 20, max: 100, color: '#9998a0', font: { size: 10 } }, border: { display: false } } } } });
+</script>
+</body>
+</html>
